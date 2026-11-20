@@ -4,6 +4,13 @@ from pathlib import Path
 
 CHALLENGES_FILE = Path(__file__).with_name("challenges.json")
 
+REQUIRED_CATEGORIES = {
+    "enkla",
+    "roliga",
+    "sociala",
+    "kreativa"
+}
+
 def validate_players(players):
     """Validate and clean the list of player names."""
 
@@ -46,13 +53,59 @@ def load_challenges():
             "Utmaningsfilen innehåller ogiltig JSON."
         ) from error
 
+
+    return validate_challenges(challenges)
+
+
+def validate_challenges(challenges):
+    """Validate the structure and content of the challenge library."""
+
     if not isinstance(challenges, dict):
         raise ValueError("Utmaningsbiblioteket måste vara ett objekt.")
 
+    if set(challenges.keys()) != REQUIRED_CATEGORIES:
+        raise ValueError("Utmaningsbiblioteket måste innehålla exakt fyra giltiga kategorier.")
+
+    all_ids = []
+
+    for category, category_challenges in challenges.items():
+
+        if not isinstance(category_challenges, list):
+            raise ValueError("Varje kategori måste innehålla en lista.")
+
+        if not category_challenges:
+            raise ValueError("Kategorier får inte vara tomma.")
+
+        for challenge in category_challenges:
+
+            if not isinstance(challenge, dict):
+                raise ValueError("Varje utmaning måste vara ett objekt.")
+
+            if "id" not in challenge or "text" not in challenge:
+                raise ValueError("Varje utmaning måste ha både id och text.")
+
+            if not isinstance(challenge["id"], str) or not challenge["id"].strip():
+                raise ValueError("Utmaningens id måste vara en giltig text.")
+
+            challenge_id = challenge["id"].strip().casefold()
+
+            all_ids.append(challenge_id)
+
+            if not isinstance(challenge["text"], str) or not challenge["text"].strip():
+                raise ValueError("Utmaningens text får inte vara tom.")
+
+        
+
+    if len(all_ids) != len(set(all_ids)):
+        raise ValueError("Utmaningsbiblioteket innehåller dubbla ID:n.")
+
     return challenges
+
 
 def validate_category(category, challenges):
     """Check that the selected category exists and contains challenges."""
+    if not isinstance(category, str):
+        raise ValueError("Kategorin måste anges som text.")
 
     if category not in challenges:
         raise ValueError("Ogiltig kategori.")
@@ -64,20 +117,6 @@ def validate_category(category, challenges):
         raise ValueError("Kategorin innehåller inga utmaningar.")
 
     return challenges[category]
-
-
-def draw_social_partner(players, current_player):
-    """Choose another player for a social challenge."""
-
-    other_players = [
-        player for player in players
-        if player != current_player
-    ]
-
-    if not other_players:
-        raise ValueError("Ingen annan deltagare finns tillgänglig.")
-
-    return random.choice(other_players)
 
 
 def draw_challenge(players, challenges, category):
@@ -120,12 +159,29 @@ def draw_again(players, challenges, category, previous_id=None):
     }
 
 
-def skip_challenge(players, challenges, category, current_id):
-    """Skip the current challenge and select another one."""
 
-    return draw_again(
-        players,
-        challenges,
-        category,
-        previous_id=current_id
-    )
+def skip_challenge(players, challenges, category, current_player, current_id):
+    """Skip the current challenge while keeping the same player."""
+
+    players = validate_players(players)
+    category_challenges = validate_category(category, challenges)
+
+    if current_player not in players:
+        raise ValueError("Den aktuella deltagaren finns inte i deltagarlistan.")
+
+    available = [
+        challenge for challenge in category_challenges
+        if challenge["id"] != current_id
+    ]
+
+    if not available:
+        available = category_challenges
+
+    challenge = random.choice(available)
+
+    return {
+        "player": current_player,
+        "category": category,
+        "challenge": challenge
+    }
+

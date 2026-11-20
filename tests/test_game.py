@@ -13,15 +13,16 @@ def players():
 @pytest.fixture
 def challenges():
     return {
-        "enkla": [
-            {"id": 1, "text": "Hoppa tre gånger."},
-            {"id": 2, "text": "Sjung en sång."},
-            {"id": 3, "text": "Gör en rolig min."}
+         "enkla": [
+            {"id": "enkla-001", "text": "Hoppa tre gånger."},
+            {"id": "enkla-002", "text": "Sjung en sång."},
+            {"id": "enkla-003", "text": "Gör en rolig min."}
         ],
         "sociala": [
-            {"id": 4, "text": "Ge någon en komplimang."},
-            {"id": 5, "text": "Berätta ett roligt minne."}
+            {"id": "sociala-001", "text": "Ge någon en komplimang."},
+            {"id": "sociala-002", "text": "Berätta ett roligt minne."}
         ]
+
     }
 
 
@@ -61,7 +62,16 @@ def test_validate_players_rejects_duplicate_names():
 def test_load_challenges_reads_json(tmp_path, monkeypatch):
     data = {
         "enkla": [
-            {"id": 1, "text": "Hoppa tre gånger."}
+            {"id": "enkla-001", "text": "Hoppa tre gånger."}
+        ],
+        "roliga": [
+            {"id": "roliga-001", "text": "Sjung en sång."}
+        ],
+        "sociala": [
+            {"id": "sociala-001", "text": "Ge någon en komplimang."}
+        ],
+        "kreativa": [
+            {"id": "kreativa-001", "text": "Rita något med slutna ögon."}
         ]
     }
 
@@ -122,17 +132,6 @@ def test_validate_category_rejects_wrong_format():
         game.validate_category("enkla", data)
 
 
-def test_draw_social_partner_selects_another_player(players):
-    result = game.draw_social_partner(players, "Anna")
-
-    assert result in ["Erik", "Sara"]
-    assert result != "Anna"
-
-
-def test_draw_social_partner_requires_another_player():
-    with pytest.raises(ValueError):
-        game.draw_social_partner(["Anna"], "Anna")
-
 
 def test_draw_challenge_returns_player_and_challenge(players, challenges):
     result = game.draw_challenge(players, challenges, "enkla")
@@ -147,10 +146,10 @@ def test_draw_again_avoids_previous_challenge(players, challenges):
         players,
         challenges,
         "enkla",
-        previous_id=1
+        previous_id="enkla-001"
     )
 
-    assert result["challenge"]["id"] != 1
+    assert result["challenge"]["id"] != "enkla-001"
 
 
 def test_draw_again_returns_valid_result(players, challenges):
@@ -163,7 +162,7 @@ def test_draw_again_returns_valid_result(players, challenges):
 def test_draw_again_reuses_only_challenge_if_necessary(players):
     data = {
         "enkla": [
-            {"id": 1, "text": "Hoppa tre gånger."}
+            {"id": "enkla-001", "text": "Hoppa tre gånger."}
         ]
     }
 
@@ -171,20 +170,33 @@ def test_draw_again_reuses_only_challenge_if_necessary(players):
         players,
         data,
         "enkla",
-        previous_id=1
+        previous_id="enkla-001"
     )
 
-    assert result["challenge"]["id"] == 1
+    assert result["challenge"]["id"] == "enkla-001"
 
 
-def test_skip_challenge_selects_another_challenge(players, challenges):
+
+def test_skip_challenge_keeps_same_player_and_selects_another_challenge(players, challenges):
     result = game.skip_challenge(
         players,
         challenges,
         "enkla",
-        current_id=1
+        current_player="Anna",
+        current_id="enkla-001"
     )
 
-    assert result["challenge"]["id"] != 1
-    assert result["player"] in players
-    
+    assert result["player"] == "Anna"
+    assert result["challenge"]["id"] != "enkla-001"
+    assert result["challenge"] in challenges["enkla"]
+
+
+def test_skip_challenge_rejects_unknown_player(challenges):
+    with pytest.raises(ValueError):
+        game.skip_challenge(
+            ["Anna", "Erik"],
+            challenges,
+            "enkla",
+            current_player="Lisa",
+            current_id="enkla-001"
+        )
