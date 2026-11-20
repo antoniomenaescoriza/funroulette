@@ -15,7 +15,7 @@ def validate_players(players):
     """Validate and clean the list of player names."""
 
     if not isinstance(players, list):
-        raise ValueError("Deltagarna måste anges som en lista.")
+        raise TypeError("Deltagarna måste anges som en lista.")
 
     cleaned_players = [
         player.strip()
@@ -61,17 +61,17 @@ def validate_challenges(challenges):
     """Validate the structure and content of the challenge library."""
 
     if not isinstance(challenges, dict):
-        raise ValueError("Utmaningsbiblioteket måste vara ett objekt.")
+        raise TypeError("Utmaningsbiblioteket måste vara ett objekt.")
 
     if set(challenges.keys()) != REQUIRED_CATEGORIES:
         raise ValueError("Utmaningsbiblioteket måste innehålla exakt fyra giltiga kategorier.")
 
     all_ids = []
 
-    for category, category_challenges in challenges.items():
+    for category_challenges in challenges.values():
 
         if not isinstance(category_challenges, list):
-            raise ValueError("Varje kategori måste innehålla en lista.")
+            raise TypeError("Varje kategori måste innehålla en lista.")
 
         if not category_challenges:
             raise ValueError("Kategorier får inte vara tomma.")
@@ -79,7 +79,7 @@ def validate_challenges(challenges):
         for challenge in category_challenges:
 
             if not isinstance(challenge, dict):
-                raise ValueError("Varje utmaning måste vara ett objekt.")
+                raise TypeError("Varje utmaning måste vara ett objekt.")
 
             if "id" not in challenge or "text" not in challenge:
                 raise ValueError("Varje utmaning måste ha både id och text.")
@@ -105,13 +105,13 @@ def validate_challenges(challenges):
 def validate_category(category, challenges):
     """Check that the selected category exists and contains challenges."""
     if not isinstance(category, str):
-        raise ValueError("Kategorin måste anges som text.")
+        raise TypeError("Kategorin måste anges som text.")
 
     if category not in challenges:
         raise ValueError("Ogiltig kategori.")
 
     if not isinstance(challenges[category], list):
-        raise ValueError("Kategorin har felaktigt format.")
+        raise TypeError("Kategorin har felaktigt format.")
 
     if not challenges[category]:
         raise ValueError("Kategorin innehåller inga utmaningar.")

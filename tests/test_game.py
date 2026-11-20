@@ -1,5 +1,6 @@
 
 import json
+
 import pytest
 
 from app import game
@@ -40,7 +41,7 @@ def test_validate_players_removes_extra_spaces():
 
 
 def test_validate_players_requires_a_list():
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         game.validate_players("Anna")
 
 
@@ -128,7 +129,7 @@ def test_validate_category_rejects_empty_category():
 def test_validate_category_rejects_wrong_format():
     data = {"enkla": "inte en lista"}
 
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         game.validate_category("enkla", data)
 
 

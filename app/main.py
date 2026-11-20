@@ -1,5 +1,6 @@
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, jsonify, render_template, request
+
 from app import game
 
 app = Flask(
@@ -78,7 +79,7 @@ def skip():
 
         return jsonify(result)
 
-    except (ValueError, FileNotFoundError) as error:
+    except (ValueError, TypeError, FileNotFoundError) as error:
         return jsonify({"error": str(error)}), 400
 
 
