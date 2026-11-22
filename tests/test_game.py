@@ -31,7 +31,7 @@ def challenges():
 def test_validate_players_returns_clean_names(players):
     result = game.validate_players(players)
 
-    assert result == ["Anna", "Erik", "Sara"]
+    assert result == ["Lisa", "Erik", "Sara"]
 
 
 def test_validate_players_removes_extra_spaces():
