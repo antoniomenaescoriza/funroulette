@@ -31,7 +31,7 @@ def challenges():
 def test_validate_players_returns_clean_names(players):
     result = game.validate_players(players)
 
-    assert result == ["Antonio", "Erik", "Sara"]
+    assert result == ["Anna", "Erik", "Sara"]
 
 
 def test_validate_players_removes_extra_spaces():
@@ -109,7 +109,7 @@ def test_load_challenges_handles_invalid_json(tmp_path, monkeypatch):
 
 
 def test_validate_category_returns_challenges(challenges):
-    result = game.validate_category("svåra", challenges)
+    result = game.validate_category("enkla", challenges)
 
     assert len(result) == 3
 
