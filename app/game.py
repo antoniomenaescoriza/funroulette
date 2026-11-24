@@ -26,7 +26,7 @@ def validate_players(players):
     if len(cleaned_players) != len(players):
         raise ValueError("Alla deltagare måste ha giltiga namn.")
 
-    if len(cleaned_players) < 5:
+    if len(cleaned_players) < 2:
         raise ValueError("Minst två deltagare krävs.")
 
     normalized_names = [name.casefold() for name in cleaned_players]
