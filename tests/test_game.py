@@ -8,7 +8,7 @@ from app import game
 
 @pytest.fixture
 def players():
-    return ["Anna", "Erik", "Antonio"]
+    return ["Anna", "Erik", "Sara"]
 
 
 @pytest.fixture
