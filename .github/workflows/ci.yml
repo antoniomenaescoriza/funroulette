@@ -5,6 +5,7 @@ on:
     branches:
       - devops
       - main
+      - demo/ci-failure
 
   pull_request:
     branches:
